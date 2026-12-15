@@ -21,6 +21,8 @@ NotesDao:
                             多词 AND、总命中数、筛选参数、博主时间线、
                             说话人语录、主题趋势、行动建议、随机一条、博主活跃度、
                             关键词统计、问答/案例按博主过滤
+26-12-15    郑朝军          第一档优化：相关度排序+offset 分页、同义词 OR 扩展、
+                            tag_hot 过滤泛词、search_by_tag 模糊匹配
 """
 
 
@@ -40,6 +42,47 @@ NOTE_SEARCH_COLUMNS = (
 )
 # 摘要取值顺序：核心观点 → 得到大脑整理 → 内容
 NOTE_SUMMARY = "left(coalesce(nullif(core_view, ''), nullif(getnote_summary, ''), content, ''), {n})"
+
+# 同义词组：搜任一词自动 OR 扩展整组（短线交易常用说法互通）
+SYNONYM_GROUPS = (
+    ('打板', '涨停板', '涨停'),
+    ('仓位', '仓位管理'),
+    ('龙头', '龙头股'),
+    ('情绪周期', '情绪'),
+    ('竞价', '集合竞价'),
+    ('承接', '承接力'),
+    ('题材', '热点'),
+    ('指数', '大盘'),
+    ('低吸', '逢低吸纳'),
+    ('半路', '半路板'),
+    ('回封', '回封涨停'),
+    ('炸板', '开板'),
+    ('封板', '封住涨停'),
+    ('连板', '连板股'),
+    ('首板', '首板涨停'),
+    ('二板', '二板涨停'),
+    ('止损', '割肉'),
+    ('止盈', '落袋'),
+    ('复盘', '盘后复盘'),
+    ('选股', '选票'),
+)
+_SYNONYMS = {word: group for group in SYNONYM_GROUPS for word in group}
+
+# tag_hot 过滤的泛词/噪声标签（头部全是这类词，查了等于没查）
+GENERIC_TAGS = (
+    '核心观点', '投资建议', '操作建议', '投资策略', '风险提示', '操作策略',
+    '投资策略建议', '市场表现', '核心交易理念', '市场分析', '市场观察',
+    '交易策略', '市场观点', '市场现状', '交易核心原则', '核心原则',
+    '核心投资理念', '内容概述', '核心交易原则', '市场动态', '核心投资逻辑',
+    '交易策略建议', '核心逻辑', '交易建议', '核心交易逻辑', '操作策略建议',
+    '操作原则', '市场风险提示', '核心策略', '风险警示', '投资理念',
+    '交易原则', '补充细节',
+)
+
+
+def _expand_word(word: str) -> tuple[str, ...]:
+    """同义词扩展：词在词表里返回整组，否则只返回词本身。"""
+    return _SYNONYMS.get(word, (word,))
 
 
 def _rows(result: Any) -> list[dict]:
@@ -66,7 +109,7 @@ def _escape_like(word: str) -> str:
 
 def _keyword_cond(keyword: str, columns: tuple[str, ...],
                   tag: str = 'kw') -> tuple[str, dict]:
-    """把关键词拼成多词 AND 的 ILIKE 条件。
+    """把关键词拼成多词 AND 的 ILIKE 条件（每词先做同义词 OR 扩展）。
 
     参数:
         keyword (str): 空格分隔多词，空串表示不筛。
@@ -81,11 +124,50 @@ def _keyword_cond(keyword: str, columns: tuple[str, ...],
         return 'true', {}
     conds, params = [], {}
     for i, word in enumerate(words):
-        name = f'{tag}{i}'
-        params[name] = f'%{_escape_like(word)}%'
-        conds.append('(' + ' or '.join(
-            f"{col} ilike :{name} escape '\\'" for col in columns) + ')')
+        variants = []
+        for j, variant in enumerate(_expand_word(word)):
+            name = f'{tag}{i}_{j}'
+            params[name] = f'%{_escape_like(variant)}%'
+            variants.append('(' + ' or '.join(
+                f"{col} ilike :{name} escape '\\'" for col in columns) + ')')
+        conds.append('(' + ' or '.join(variants) + ')')
     return ' and '.join(conds), params
+
+
+# 相关度权重：标题最高、摘要（核心观点/整理）次之、行动建议、内容、说话人/转写最低
+_RELEVANCE_WEIGHTS = (
+    (('title',), 10),
+    (('core_view', 'getnote_summary'), 6),
+    (('action_advice',), 4),
+    (('content',), 2),
+    (('speaker', 'transcript'), 1),
+)
+
+
+def _relevance_expr(keyword: str, alias: str = '',
+                    tag: str = 'rel') -> tuple[str, dict]:
+    """相关度打分表达式：每词按命中字段权重累加（含同义词变体）。
+
+    返回:
+        tuple[str, dict]: (打分 SQL, 绑定参数)；无词时打分为 '0'。
+    """
+    words = (keyword or '').split()
+    if not words:
+        return '0', {}
+    parts, params = [], {}
+    for i, word in enumerate(words):
+        for columns, weight in _RELEVANCE_WEIGHTS:
+            variant_conds = []
+            for j, variant in enumerate(_expand_word(word)):
+                name = f'{tag}{i}_{j}'
+                params[name] = f'%{_escape_like(variant)}%'
+                variant_conds.append(' or '.join(
+                    f"{alias}{col} ilike :{name} escape '\\'"
+                    for col in columns))
+            parts.append(
+                f"(case when ({' or '.join(variant_conds)}) "
+                f'then {weight} else 0 end)')
+    return ' + '.join(parts), params
 
 
 def _like_filter(column: str, value: str, name: str) -> tuple[str, dict]:
@@ -157,11 +239,13 @@ class NotesDao:
                            blogger: str = '', deep: bool = False,
                            date_from: str | None = None, date_to: str | None = None,
                            knowledge_base: str = '', speaker: str = '',
-                           content_format: str = '') -> dict:
+                           content_format: str = '', offset: int = 0) -> dict:
         """按关键词搜笔记，返回总命中数与本页结果。
 
         匹配字段：标题/内容/核心观点/得到大脑整理/行动建议/说话人，
-        deep=True 时再加全文转写（transcript）。
+        deep=True 时再加全文转写（transcript）。同义词自动 OR 扩展。
+        排序：相关度（标题>摘要>行动建议>内容）降序，同分按时间倒序；
+        offset 分页。
         """
         columns = NOTE_SEARCH_COLUMNS + (('transcript',) if deep else ())
         kw_cond, params = _keyword_cond(keyword, columns)
@@ -171,18 +255,20 @@ class NotesDao:
         params.update(filter_params)
         total = await self._count(
             f'select count(*) from {schema}.notes where {where}', params)
+        relevance, rel_params = _relevance_expr(keyword)
         items = await self._query(
             f"""
             select id, title, blogger, speaker, knowledge_base, category,
-                   published_at, {NOTE_SUMMARY.format(n=500)} as summary
+                   published_at, {NOTE_SUMMARY.format(n=500)} as summary,
+                   ({relevance}) as relevance
             from {schema}.notes
             where {where}
-            order by published_at desc nulls last
-            limit :limit
+            order by relevance desc, published_at desc nulls last
+            limit :limit offset :offset
             """,
-            {**params, 'limit': limit},
+            {**params, **rel_params, 'limit': limit, 'offset': offset},
         )
-        return {'total': total, 'items': items}
+        return {'total': total, 'offset': offset, 'limit': limit, 'items': items}
 
     async def get_note(self, schema: str, note_id: str) -> dict | None:
         """按 id 取一条笔记全文，取不到返回 None。"""
@@ -269,26 +355,37 @@ class NotesDao:
         )
 
     async def tag_hot(self, schema: str, limit: int) -> list[dict]:
-        """标签热度排行。"""
+        """标签热度排行（过滤泛词与 emoji 开头的噪声标签）。"""
         return await self._query(
-            f'select tag, count(*) as notes from {schema}.tags '
-            'group by tag order by notes desc limit :limit',
-            {'limit': limit},
+            f"""
+            select tag, count(*) as notes from {schema}.tags
+            where tag <> all(:generic)
+              and tag ~ '^[0-9A-Za-z\u4e00-\u9fff]'
+            group by tag order by notes desc limit :limit
+            """,
+            {'limit': limit, 'generic': list(GENERIC_TAGS)},
         )
 
-    async def search_by_tag(self, schema: str, tag: str, limit: int) -> list[dict]:
-        """按标签找笔记。"""
-        return await self._query(
+    async def search_by_tag(self, schema: str, tag: str, limit: int,
+                            offset: int = 0) -> dict:
+        """按标签找笔记（标签名 ILIKE 模糊包含匹配），返回 {total, items}。"""
+        items = await self._query(
             f"""
             select n.id, n.title, n.blogger, n.published_at,
                    left(coalesce(nullif(n.core_view, ''), nullif(n.getnote_summary, ''),
                                  n.content, ''), 400) as summary
             from {schema}.notes n join {schema}.tags t on t.note_id = n.id
             where t.tag ilike :pat escape '\\'
-            order by n.published_at desc nulls last limit :limit
+            order by n.published_at desc nulls last limit :limit offset :offset
             """,
-            {'pat': f'%{_escape_like(tag)}%', 'limit': limit},
+            {'pat': f'%{_escape_like(tag)}%', 'limit': limit, 'offset': offset},
         )
+        total = await self._count(
+            f'select count(distinct n.id) from {schema}.notes n '
+            f'join {schema}.tags t on t.note_id = n.id '
+            "where t.tag ilike :pat escape '\\'",
+            {'pat': f'%{_escape_like(tag)}%'})
+        return {'total': total, 'offset': offset, 'limit': limit, 'items': items}
 
 
 
@@ -357,24 +454,28 @@ class NotesDao:
         )
 
     async def search_by_speaker(self, schema: str, speaker: str,
-                                keyword: str, limit: int) -> dict:
-        """按说话人找笔记，可再叠加关键词。"""
+                                keyword: str, limit: int,
+                                offset: int = 0) -> dict:
+        """按说话人找笔记，可再叠加关键词（相关度排序，offset 分页）。"""
         kw_cond, params = _keyword_cond(keyword, NOTE_SEARCH_COLUMNS)
         filters, filter_params = _notes_filters('', speaker=speaker)
         where = ' and '.join([kw_cond, *filters])
         params.update(filter_params)
         total = await self._count(
             f'select count(*) from {schema}.notes where {where}', params)
+        relevance, rel_params = _relevance_expr(keyword)
         items = await self._query(
             f"""
             select id, title, blogger, speaker, published_at,
-                   {NOTE_SUMMARY.format(n=500)} as summary
+                   {NOTE_SUMMARY.format(n=500)} as summary,
+                   ({relevance}) as relevance
             from {schema}.notes where {where}
-            order by published_at desc nulls last limit :limit
+            order by relevance desc, published_at desc nulls last
+            limit :limit offset :offset
             """,
-            {**params, 'limit': limit},
+            {**params, **rel_params, 'limit': limit, 'offset': offset},
         )
-        return {'total': total, 'items': items}
+        return {'total': total, 'offset': offset, 'limit': limit, 'items': items}
 
     async def topic_trend(self, schema: str, keyword: str, months: int) -> list[dict]:
         """关键词近 N 个月每月命中数（含零命中月份）。

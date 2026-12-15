@@ -3,7 +3,10 @@
 独立工程，只连 Supabase stock-quant 的 stock schema。
 校验类错误转成 ``{"error": ...}`` 返回。
 搜索类工具通用规则：keyword 空格分隔多词 = AND（每个词都要命中）；
-返回 {total, items}，total 是总命中数，items 是本页结果。
+同义词自动 OR 扩展（如打板↔涨停板/涨停、仓位↔仓位管理、龙头↔龙头股、
+情绪周期↔情绪、竞价↔集合竞价、承接↔承接力、题材↔热点、指数↔大盘）；
+结果按相关度排序（标题命中权重最高、摘要次之、正文再次，同分按时间倒序）；
+返回 {total, items}，total 是总命中数，items 是本页结果，offset 翻页。
 
 包含函数:
 register_notes_tools:    注册全部 18 个股票笔记查询工具
@@ -39,11 +42,12 @@ def register_notes_tools(mcp: FastMCP, service: NotesService) -> None:
     async def search_stock_notes(keyword: str, limit: int = 10, blogger: str = '',
                                  deep: bool = False, date_from: str | None = None,
                                  date_to: str | None = None, knowledge_base: str = '',
-                                 speaker: str = '', content_format: str = '') -> dict:
-        """按关键词搜索股票笔记（stock.notes，3578 条），返回 {total, items}。匹配标题/内容/核心观点/得到大脑整理/行动建议/说话人；deep=true 时连全文转写一起搜（更全但慢）。keyword 空格分隔多词=AND。blogger 填博主名过滤；date_from/date_to 为 YYYY-MM-DD 日期范围；knowledge_base/speaker/content_format 可选过滤。"""
+                                 speaker: str = '', content_format: str = '',
+                                 offset: int = 0) -> dict:
+        """按关键词搜索股票笔记（stock.notes），返回 {total, items}。匹配标题/内容/核心观点/得到大脑整理/行动建议/说话人；deep=true 时连全文转写一起搜（更全但慢）。keyword 空格分隔多词=AND，同义词自动扩展（打板↔涨停板、仓位↔仓位管理、龙头↔龙头股等）。按相关度排序（标题>摘要>正文），offset 翻页。blogger 填博主名过滤；date_from/date_to 为 YYYY-MM-DD 日期范围；knowledge_base/speaker/content_format 可选过滤。"""
         return await _guard(service.search_stock_notes(
             keyword, limit, blogger, deep, date_from, date_to,
-            knowledge_base, speaker, content_format), False)
+            knowledge_base, speaker, content_format, offset), False)
 
     @mcp.tool()
     async def get_note(note_id: str, max_chars: int = 4000) -> dict:
@@ -83,13 +87,14 @@ def register_notes_tools(mcp: FastMCP, service: NotesService) -> None:
 
     @mcp.tool()
     async def tag_hot(limit: int = 30) -> list[dict]:
-        """标签热度：按出现次数排最热门的标签，看股票笔记都在聊什么主题。"""
+        """标签热度：按出现次数排最热门的标签（已过滤核心观点/投资建议等泛词和噪声标签），看股票笔记都在聊什么主题。"""
         return await _guard(service.tag_hot(limit), True)
 
     @mcp.tool()
-    async def search_by_tag(tag: str, limit: int = 10) -> list[dict]:
-        """按标签找股票笔记：先用 tag_hot 看有哪些标签，再用它取该标签下的笔记。"""
-        return await _guard(service.search_by_tag(tag, limit), True)
+    async def search_by_tag(tag: str, limit: int = 10,
+                            offset: int = 0) -> dict:
+        """按标签找股票笔记（标签名模糊包含匹配，如 tag=打板 能匹配含打板的标签），返回 {total, items}，offset 翻页。先用 tag_hot 看有哪些标签。"""
+        return await _guard(service.search_by_tag(tag, limit, offset), False)
 
     @mcp.tool()
     async def recent_notes(days: int = 30, limit: int = 20) -> list[dict]:
@@ -128,9 +133,10 @@ def register_notes_tools(mcp: FastMCP, service: NotesService) -> None:
 
     @mcp.tool()
     async def search_by_speaker(speaker: str, keyword: str = '',
-                                limit: int = 10) -> dict:
-        """按说话人找股票笔记（游资语录）：speaker 填人名如「北京炒家」，keyword 可选再叠加主题词。返回 {total, items}。"""
-        return await _guard(service.search_by_speaker(speaker, keyword, limit), False)
+                                limit: int = 10, offset: int = 0) -> dict:
+        """按说话人找股票笔记（游资语录）：speaker 填人名如「北京炒家」，keyword 可选再叠加主题词（同义词自动扩展）。按相关度排序，返回 {total, items}，offset 翻页。"""
+        return await _guard(
+            service.search_by_speaker(speaker, keyword, limit, offset), False)
 
 
 __all__ = ['register_notes_tools']

@@ -74,12 +74,13 @@ class NotesService:
                                  date_from: str | None = None,
                                  date_to: str | None = None,
                                  knowledge_base: str = '', speaker: str = '',
-                                 content_format: str = '') -> dict:
-        """按关键词搜索股票笔记，返回 {total, items}，可多维筛选。"""
+                                 content_format: str = '',
+                                 offset: int = 0) -> dict:
+        """按关键词搜索股票笔记，返回 {total, items}，可多维筛选，offset 分页。"""
         return await self.dao.search_notes(
             DOMAIN, keyword, _clamp(limit, 50), blogger, deep,
             _check_date(date_from, 'date_from'), _check_date(date_to, 'date_to'),
-            knowledge_base, speaker, content_format)
+            knowledge_base, speaker, content_format, max(0, offset))
 
     async def get_note(self, note_id: str, max_chars: int = 4000) -> dict:
         """按 id 取一条笔记全文，transcript 超过 max_chars 截断（0=不截断）。"""
@@ -140,9 +141,11 @@ class NotesService:
         """标签热度排行。"""
         return await self.dao.tag_hot(DOMAIN, _clamp(limit, 100))
 
-    async def search_by_tag(self, tag: str, limit: int = 10) -> list[dict]:
-        """按标签找笔记。"""
-        return await self.dao.search_by_tag(DOMAIN, tag, _clamp(limit, 50))
+    async def search_by_tag(self, tag: str, limit: int = 10,
+                            offset: int = 0) -> dict:
+        """按标签找笔记（模糊匹配），返回 {total, items}。"""
+        return await self.dao.search_by_tag(
+            DOMAIN, tag, _clamp(limit, 50), max(0, offset))
 
     async def recent_notes(self, days: int = 30, limit: int = 20) -> list[dict]:
         """最新笔记：最近 N 天发布的笔记。"""
@@ -181,10 +184,10 @@ class NotesService:
         return await self.dao.list_speakers(DOMAIN, _clamp(limit, 200))
 
     async def search_by_speaker(self, speaker: str, keyword: str = '',
-                                limit: int = 10) -> dict:
-        """按说话人找笔记（游资语录），返回 {total, items}。"""
+                                limit: int = 10, offset: int = 0) -> dict:
+        """按说话人找笔记（游资语录），返回 {total, items}，offset 分页。"""
         return await self.dao.search_by_speaker(
-            DOMAIN, speaker, keyword, _clamp(limit, 50))
+            DOMAIN, speaker, keyword, _clamp(limit, 50), max(0, offset))
 
 
 __all__ = ['DOMAIN', 'MASK_COLUMNS', 'NotesService', 'ServiceException']
