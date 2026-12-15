@@ -6,4 +6,4 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'src'))
 
 from stock_quant_mcp.server import build_server  # noqa: E402
 
-app = build_server().http_app(path='/mcp', stateless_http=True, json_response=True)
+app = build_server().http_app(path='/', stateless_http=True, json_response=True)
