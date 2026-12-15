@@ -1,6 +1,0 @@
-fastmcp>=2.14,<3
-loguru>=0.7.3,<0.8
-sqlalchemy[asyncio]>=2.0
-asyncpg>=0.29
-python-dotenv>=1.0
-zgis-data-core @ git+https://github.com/flutter-zcj/ai-chat-assistant-dhcy.git@dev#subdirectory=packages/zgis-data-core
