@@ -398,7 +398,7 @@ class NotesDao:
             select id, title, blogger, category, published_at,
                    {NOTE_SUMMARY.format(n=400)} as summary
             from {schema}.notes
-            where published_at >= now() - (:days || ' days')::interval
+            where published_at >= now() - make_interval(days => :days)
             order by published_at desc limit :limit
             """,
             {'days': days, 'limit': limit},
@@ -532,6 +532,23 @@ class NotesDao:
             from {schema}.notes
             group by blogger order by notes desc
             """)
+
+    async def blogger_latest(self, schema: str, blogger: str,
+                             limit: int) -> list[dict]:
+        """某博主最近 N 条笔记（日期/标题/观点/内容摘录原料）。"""
+        filters, params = _notes_filters('', blogger=blogger)
+        where = ' and '.join(filters) if filters else 'true'
+        return await self._query(
+            f"""
+            select id, title, blogger, speaker, published_at,
+                   nullif(core_view, '') as core_view,
+                   {NOTE_SUMMARY.format(n=800)} as summary,
+                   left(coalesce(content, ''), 2000) as content_excerpt_src
+            from {schema}.notes where {where}
+            order by published_at desc nulls last limit :limit
+            """,
+            {**params, 'limit': limit},
+        )
 
     async def keyword_stats(self, keyword: str, schema: str) -> dict:
         """关键词命中统计（单域）：笔记按博主分布，商业域再加问答/案例/方法库总数。"""

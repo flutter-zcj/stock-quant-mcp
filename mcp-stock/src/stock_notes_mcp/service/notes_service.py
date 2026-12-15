@@ -8,7 +8,7 @@
 
 包含类：
 NotesService:
-    18 个工具对应的业务方法。
+    19 个工具对应的业务方法。
 
 包含函数:
 无
@@ -21,7 +21,8 @@ NotesService:
 from __future__ import annotations
 
 import logging
-from datetime import datetime
+import re
+from datetime import date, datetime
 
 try:
     from zgis_data_core.exceptions import ServiceException
@@ -53,14 +54,40 @@ def _clamp(limit: int, upper: int) -> int:
 
 
 def _check_date(value: str | None, name: str) -> str | None:
-    """校验日期参数格式（YYYY-MM-DD），空值返回 None。"""
+    """校验并归一化日期参数，接受 YYYY-MM-DD / YYYY/MM/DD / YYYYMMDD /
+    YYYY年M月D日 / 带时间的字符串，统一返回 YYYY-MM-DD。空值返回 None。"""
     if not value:
         return None
-    try:
-        datetime.strptime(value, '%Y-%m-%d')
-    except ValueError:
-        raise ServiceException(message=f'{name} 格式应为 YYYY-MM-DD，如 2026-01-01')
-    return value
+    text = str(value).strip()
+    for fmt in ('%Y-%m-%d', '%Y/%m/%d', '%Y%m%d', '%Y年%m月%d日',
+                '%Y-%m-%d %H:%M:%S', '%Y-%m-%dT%H:%M:%S'):
+        try:
+            return datetime.strptime(text[:19] if 'T' in text or ' ' in text
+                                     else text, fmt).strftime('%Y-%m-%d')
+        except ValueError:
+            continue
+    raise ServiceException(
+        message=f'{name} 格式应为 YYYY-MM-DD（也接受 YYYY/MM/DD、YYYYMMDD），如 2026-01-01')
+
+
+# 仓位/方向相关关键词，摘录最新观点时挑含这些词的句子
+_POSITION_WORDS = ('仓位', '加仓', '减仓', '空仓', '满仓', '半仓', '清仓',
+                   '看多', '看空', '做多', '做空', '买入', '卖出', '方向',
+                   '指数', '大盘', '风险', '防守', '进攻')
+
+
+def _position_excerpt(*texts: str, max_chars: int = 300) -> str:
+    """从文本里挑含仓位/方向词的句子拼成摘录，没有则返回空串。"""
+    picked: list[str] = []
+    for text in texts:
+        for sentence in re.split(r'[。！？；\n]', text or ''):
+            sentence = sentence.strip()
+            if sentence and any(w in sentence for w in _POSITION_WORDS):
+                if sentence not in picked:
+                    picked.append(sentence)
+            if sum(len(x) for x in picked) >= max_chars:
+                break
+    return '；'.join(picked)[:max_chars]
 
 
 class NotesService:
@@ -173,6 +200,29 @@ class NotesService:
     async def blogger_activity(self) -> list[dict]:
         """各博主活跃度：笔记数、起止日期、最近一条、月均更新。"""
         return await self.dao.blogger_activity(DOMAIN)
+
+    async def blogger_latest_view(self, blogger: str,
+                                  limit: int = 5) -> dict:
+        """博主最新观点：最近 N 条 + 最新日期与距今天数（判断新鲜度）。"""
+        rows = await self.dao.blogger_latest(DOMAIN, blogger, _clamp(limit, 20))
+        if not rows:
+            raise ServiceException(message=f'没有找到博主「{blogger}」的笔记')
+        notes = []
+        for row in rows:
+            excerpt = _position_excerpt(row.get('core_view') or '',
+                                        row.get('summary') or '',
+                                        row.pop('content_excerpt_src', '') or '')
+            notes.append({**row, 'position_excerpt': excerpt})
+        latest = notes[0].get('published_at')
+        days_ago = None
+        if latest:
+            try:
+                days_ago = (date.today()
+                            - datetime.fromisoformat(str(latest)[:10]).date()).days
+            except ValueError:
+                days_ago = None
+        return {'blogger': blogger, 'latest_date': latest,
+                'days_ago': days_ago, 'notes': notes}
 
     async def keyword_stats(self, keyword: str) -> dict:
         """关键词命中统计：先看分布再决定取哪几条。"""

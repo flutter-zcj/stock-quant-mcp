@@ -41,7 +41,7 @@ def build_server(settings: Settings | None = None,
         database (Database | None): 复用的数据库对象，缺省按配置新建。
 
     返回:
-        FastMCP: 已按业务域注册笔记查询工具（股票 18 / 商业 20）的 MCP 实例。
+        FastMCP: 已按业务域注册笔记查询工具（股票 19）的 MCP 实例。
     """
     cfg = settings or load_settings()
     db = database or Database(cfg.source)
@@ -73,9 +73,14 @@ def build_server(settings: Settings | None = None,
         name=cfg.app.mcp_name,
         version=cfg.app.version or None,
         instructions=(
-            f'stock-quant {"股票" if cfg.domain == "stock" else "商业"}笔记查询服务'
-            f'（只查 {cfg.domain} 库）：关键词搜索、博主观点对比与时间线、标签、'
-            '主题趋势，以及本域的通用只读定位与查询。'
+            'stock-quant 股票笔记查询服务（只查 stock 库）。'
+            '推荐调用顺序：1) 问某博主当前观点/今天能不能买，先用 '
+            'blogger_latest_view 看最新观点和距今天数，判断新鲜度；'
+            '2) 需要依据时用 search_stock_notes 按主题深挖（同义词自动扩展，'
+            '相关度排序，offset 翻页）；3) 不确定命中范围先用 keyword_stats；'
+            '4) 多博主对比用 compare_bloggers，观点演变用 blogger_timeline，'
+            '主题热度用 topic_trend。'
+            '注意：笔记数据可能滞后数日，回答时注明最新笔记日期，不要把旧观点说成今天的判断。'
             '查任意表前先用 list_tables / describe_table 定位。'
         ),
         lifespan=lifespan,
