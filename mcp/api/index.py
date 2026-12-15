@@ -20,3 +20,13 @@ async def lifespan(app):
 
 
 app = Starlette(routes=[Mount('/', app=_mcp_app)], lifespan=lifespan)
+
+
+# Vercel rewrite 后函数内路径不确定，统一改写为根路径再交给 MCP app
+_inner = app
+
+
+async def app(scope, receive, send):  # noqa: F811
+    if scope.get('type') == 'http':
+        scope = dict(scope, path='/', raw_path=b'/')
+    await _inner(scope, receive, send)
