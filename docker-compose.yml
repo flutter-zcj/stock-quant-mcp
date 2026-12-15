@@ -1,0 +1,13 @@
+services:
+  stock-quant-mcp:
+    build: .
+    container_name: stock-quant-mcp
+    restart: unless-stopped
+    ports:
+      - "9101:9101"
+    environment:
+      DB_HOST: ${DB_HOST}
+      DB_PORT: ${DB_PORT:-5432}
+      DB_USER: ${DB_USER:-postgres}
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_NAME: ${DB_NAME:-postgres}
