@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "zgis-mcp-backend-cli"
+version = "1.10.0"
+description = "养殖（zgis）MCP 服务后端：数据服务 + AI 智能体 + 插件运行时（附带 ruoyi CLI）"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+ruoyi = "cli.main:main"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.setuptools.packages.find]
+include = ["cli*"]

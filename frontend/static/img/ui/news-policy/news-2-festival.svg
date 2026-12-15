@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 320" width="480" height="320">
+  <defs>
+    <radialGradient id="festSky" cx="50%" cy="35%" r="75%">
+      <stop offset="0%" stop-color="#FFE7A0"/>
+      <stop offset="60%" stop-color="#F58A3F"/>
+      <stop offset="100%" stop-color="#A0331F"/>
+    </radialGradient>
+  </defs>
+  <rect width="480" height="320" fill="url(#festSky)"/>
+  <!-- lanterns -->
+  <g>
+    <ellipse cx="80" cy="60" rx="20" ry="14" fill="#E23A3A"/>
+    <rect x="76" y="74" width="8" height="10" fill="#FFD66B"/>
+    <line x1="80" y1="20" x2="80" y2="46" stroke="#7A2D2D" stroke-width="2"/>
+    <ellipse cx="200" cy="40" rx="22" ry="16" fill="#E23A3A"/>
+    <rect x="196" y="56" width="8" height="10" fill="#FFD66B"/>
+    <line x1="200" y1="0" x2="200" y2="24" stroke="#7A2D2D" stroke-width="2"/>
+    <ellipse cx="400" cy="60" rx="20" ry="14" fill="#E23A3A"/>
+    <rect x="396" y="74" width="8" height="10" fill="#FFD66B"/>
+    <line x1="400" y1="20" x2="400" y2="46" stroke="#7A2D2D" stroke-width="2"/>
+  </g>
+  <!-- banner -->
+  <rect x="60" y="100" width="360" height="50" fill="#7A1E1E" rx="4"/>
+  <rect x="60" y="150" width="360" height="14" fill="#FFD66B"/>
+  <text x="240" y="135" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="22" font-weight="700" fill="#FFE7A0" letter-spacing="3">大蚝文化节</text>
+  <!-- oyster plate -->
+  <ellipse cx="170" cy="235" rx="60" ry="18" fill="#3A3A3A"/>
+  <ellipse cx="170" cy="232" rx="58" ry="16" fill="#5C5C5C"/>
+  <path d="M140 224 Q155 200 175 205 Q200 198 205 230 Z" fill="#F0E5C8" stroke="#8A6A3A" stroke-width="1"/>
+  <path d="M148 222 Q160 208 175 212 Q192 208 200 226 Z" fill="#FAF3DD" stroke="#8A6A3A" stroke-width="1"/>
+  <!-- chopsticks -->
+  <line x1="240" y1="220" x2="290" y2="170" stroke="#7A4A2B" stroke-width="4" stroke-linecap="round"/>
+  <line x1="250" y1="225" x2="300" y2="175" stroke="#7A4A2B" stroke-width="4" stroke-linecap="round"/>
+  <!-- drink -->
+  <rect x="320" y="200" width="40" height="50" fill="#E8C26A" rx="3"/>
+  <rect x="320" y="205" width="40" height="6" fill="#B5832A"/>
+  <line x1="340" y1="190" x2="340" y2="200" stroke="#888" stroke-width="2"/>
+  <!-- fireworks -->
+  <g stroke="#FFD66B" stroke-width="2" fill="none">
+    <line x1="60" y1="40" x2="40" y2="20"/>
+    <line x1="60" y1="40" x2="80" y2="20"/>
+    <line x1="60" y1="40" x2="60" y2="14"/>
+    <line x1="60" y1="40" x2="44" y2="30"/>
+    <line x1="60" y1="40" x2="76" y2="30"/>
+  </g>
+  <g stroke="#FFD66B" stroke-width="2" fill="none">
+    <line x1="420" y1="80" x2="400" y2="60"/>
+    <line x1="420" y1="80" x2="440" y2="60"/>
+    <line x1="420" y1="80" x2="420" y2="54"/>
+    <line x1="420" y1="80" x2="404" y2="70"/>
+    <line x1="420" y1="80" x2="436" y2="70"/>
+  </g>
+  <!-- table -->
+  <rect x="0" y="270" width="480" height="50" fill="#3A1F0F"/>
+  <rect x="0" y="270" width="480" height="6" fill="#7A4A2B"/>
+</svg>

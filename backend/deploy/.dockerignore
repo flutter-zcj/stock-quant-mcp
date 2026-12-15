@@ -1,0 +1,15 @@
+# 构建上下文 = backend-deploy/ 目录
+**/__pycache__
+**/*.py[cod]
+**/*.egg-info
+**/.pytest_cache
+**/.ruff_cache
+**/.venv
+**/.DS_Store
+**/.workbuddy
+**/._*
+**/logs
+
+# 生产镜像不携带任何 .env 文件：容器内配置由 compose 挂载 ./conf/.env.prod 提供。
+# 这样镜像里不会出现开发库密码、MySQL 密码、OIDC 示例密钥等明文配置。
+backend/.env.*

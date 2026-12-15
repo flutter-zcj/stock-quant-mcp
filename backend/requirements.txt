@@ -1,0 +1,42 @@
+# 运行依赖（MySQL 版：默认使用 PyMySQL + asyncmy 驱动）
+# 注意：共享内核 zgis-data-core 不在此文件（path 依赖，PyPI 无此包）。
+#       安装顺序：pip install -r requirements.txt && pip install -e ../packages/zgis-data-core
+#
+# 2026-12-08 修正依赖冲突：原先同时固定 fastmcp==2.14.7 与 agno[mcp]==2.8.6，
+# 而 agno[mcp] 2.8.6 要求 fastmcp>=3.4.3,<4，pip 解析必然 ResolutionImpossible（Docker 构建失败）。
+# 本项目代码不直接 import fastmcp / mcp（MCP 客户端能力经 agno.tools.mcp 使用），
+# 故移除这两条硬钉版本，由 agno[mcp] 自行解析（实测解析为 fastmcp 3.4.13 + mcp 1.30.0）。
+aiofiles==25.1.0
+agno[mcp]==2.8.6
+alembic==1.18.5
+annotated-doc==0.0.5
+APScheduler==3.11.3
+async-lru==2.3.0
+asyncmy==0.2.11
+bcrypt==5.0.0
+fastapi[all]==0.141.1
+loguru==0.7.3
+openpyxl==3.1.5
+openai==3.65.0
+packaging>=26.0
+pandas==2.3.3
+Pillow==12.3.0
+psutil==7.2.2
+pydantic>=2.11.4
+pydantic-settings==2.15.0
+pydantic-validation-decorator==0.1.5
+PyJWT[crypto]==2.13.0
+PyMySQL==1.2.0
+python-dotenv==1.2.4
+redis==8.1.0
+ruff==0.16.1
+SQLAlchemy[asyncio]==2.0.51
+sqlglot[rs]==30.14.0
+click==8.5.0
+pyyaml==6.0.3
+rich==15.0.0
+typer==0.27.3
+textual==8.2.8
+tzdata==2026.3
+user-agents==2.2.0
+uvicorn[standard]==0.54.0

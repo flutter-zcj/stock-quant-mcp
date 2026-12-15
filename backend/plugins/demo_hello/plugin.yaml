@@ -1,0 +1,26 @@
+manifestVersion: 1
+id: demo_hello
+name: 示例插件
+version: 0.1.0
+description: 插件运行时最小示例：演示发现 -> 安装 -> 启用 -> 路由注入 -> 停用 -> 清理。
+
+metadata:
+  category: demo
+  tags:
+    - demo
+    - sample
+  author: zgis
+  license: MIT
+
+backend:
+  module: plugins.demo_hello
+  routers:
+    autoScan: true
+  migrations: []
+  seeds: []
+  jobs: []
+
+compatibility:
+  databases:
+    - mysql
+    - postgresql

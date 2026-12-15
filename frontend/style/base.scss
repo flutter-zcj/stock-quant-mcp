@@ -1,0 +1,87 @@
+@charset "UTF-8";
+body {
+  height: 100%;
+  font-size: 28rpx;
+  color: #333;
+}
+page {
+  padding-bottom: constant(safe-area-inset-bottom);
+  padding-bottom: env(safe-area-inset-bottom);
+  height: 100%;
+  width: 100%;
+  display: block;
+  font-size: 28rpx;
+  color: #333;
+}
+button {
+  margin: 0;
+  padding: 0;
+  background-color: #fff;
+  line-height: normal;
+}
+button::after {
+  border: 0;
+}
+radio {
+  .wx-radio-input {
+    border-radius: 50%;
+    width: 38rpx;
+    height: 38rpx;
+  }  
+  .uni-radio-input {
+    border-radius: 50%;
+    width: 38rpx;
+    height: 38rpx;
+  } 
+}
+checkbox {
+  .wx-checkbox-input {
+    border-radius: 50%;
+    width: 38rpx;
+    height: 38rpx;
+  } 
+  .wx-checkbox-input.wx-checkbox-input-checked::before {
+    font-size: 35rpx;
+  }
+  .uni-checkbox-input {
+    border-radius: 50%;
+    width: 38rpx;
+    height: 38rpx;
+  }
+  .uni-checkbox-input.uni-checkbox-input-checked::before {
+    font-size: 35rpx;
+  }
+}
+.mask {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  z-index: 5;
+  background-color: #000;
+  opacity: 0.5;
+}
+@keyframes load {
+  from {
+    transform: rotate(0);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+/* AI 对话气泡：收紧正文与工具/MCP 卡片之间的间距。
+   up-markdown 自带 padding:16px、段落 margin:16px，叠加工具卡片留白后过大；
+   这里只在气泡内覆盖，不影响其它使用 up-markdown 的场景 */
+.ai-bubble .up-markdown.up-markdown {
+  padding: 0;
+}
+.ai-bubble .up-markdown.up-markdown p {
+  margin: 12rpx 0;
+}
+.ai-bubble .up-markdown.up-markdown p:first-child {
+  margin-top: 0;
+}
+.ai-bubble .up-markdown.up-markdown p:last-child {
+  margin-bottom: 0;
+}

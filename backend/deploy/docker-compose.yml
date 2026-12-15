@@ -1,0 +1,37 @@
+# 养殖（zgis）MCP 后端 —— 207 生产部署
+#
+# 目录：/zbcx/docker/compose/app/zgis_mcp_backend/
+# 启动：docker compose up -d --build
+# 日志：docker logs -f zgis-mcp-backend
+#
+# 与仓库内 backend/docker-compose.yml 的区别：
+# 那个文件是「自带依赖服务」的开发编排（含 mysql / postgres / redis，用 profile 切换）；
+# 这里生产连的是现成的基础设施——PostgreSQL 127.0.0.1:15432、Redis 127.0.0.1:6379，
+# 所以只保留单个应用服务，不重复起数据库和缓存。
+
+services:
+  zgis-mcp-backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: zgis-mcp-backend:1.10.0-261210
+    container_name: zgis-mcp-backend
+    restart: unless-stopped
+    ports:
+      - "19099:9099"                # 宿主 19099 → 容器 9099（19xxx 私有段，与 seed-mcp 的 19110 同段）
+    volumes:
+      # 生产配置单文件挂载：DB_SOURCES 是多行 JSON，不能用 environment / --env-file
+      - ./conf/.env.prod:/app/.env.prod:ro
+      # 应用日志落宿主机
+      - ./logs:/app/logs
+    logging:
+      driver: json-file
+      options:
+        max-size: "20m"
+        max-file: "5"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:9099/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 40s

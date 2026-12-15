@@ -1,0 +1,368 @@
+{
+  "easycom": {
+    "autoscan": true,
+    "custom": {
+      "^u--(.*)": "uview-plus/components/u-$1/u-$1.vue",
+      "^up-(.*)": "uview-plus/components/u-$1/u-$1.vue",
+			"^u-([^-].*)": "uview-plus/components/u-$1/u-$1.vue",
+      "^lg-([^-].*)": "zhpub_ap/login/components/lg-$1/lg-$1.vue",
+      "^cx2-([^-].*)": "zhpub_com/src/zpub_att/components/cx2-$1/cx2-$1.vue",
+      "^cx1-([^-].*)": "zhpub_com/src/zpub_uicx1/components/cx1-$1/cx1-$1.vue",
+      "^mn-([^-].*)": "zhpub_ap/mine/components/mn-$1/mn-$1.vue",
+      "^ai-([^-].*)": "zhpub_ap/chat/components/ai-$1/ai-$1.vue",
+      "^qiun-([^-].*)": "zhpub_com/src/zpub_uicx0/qiun-data-charts/components/qiun-$1/qiun-$1.vue",
+      "^(?!z-paging-refresh|z-paging-load-more)z-paging(.*)": "z-paging/components/z-paging$1/z-paging$1.vue",
+      "^uni-(.*)": "@dcloudio/uni-ui/lib/uni-$1/uni-$1.vue"
+    }
+  },
+  "pages": [
+    {
+      "name": "login",
+      "path": "pages/login/login",
+      "style": {
+        "navigationBarTitleText": "登录",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "name": "register",
+      "path": "pages/login/register",
+      "style": {
+        "navigationBarTitleText": "用户注册",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "name": "messageCenter",
+      "path": "pages/message/messageCenter",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "公共信息"
+      }
+    },
+    {
+      "name": "messageInfoDetail",
+      "path": "pages/message/infoDetail",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "详情"
+      }
+    },
+    {
+      "name": "supplyCenter",
+      "path": "pages/supply/supplyCenter",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "供求信息"
+      }
+    },
+    {
+      "name": "supplyDetail",
+      "path": "pages/supply/supplyDetail",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "详情"
+      }
+    },
+    {
+      "name": "publishInfoList",
+      "path": "pages/publish/infoList",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "信息发布"
+      }
+    },
+    {
+      "name": "publishInfoEdit",
+      "path": "pages/publish/infoEdit",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "信息录入"
+      }
+    },
+    {
+      "name": "workbench",
+      "path": "pages/workbench/workbench",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "工作台"
+      }
+    },
+    {
+      "name": "mine",
+      "path": "pages/mine/mine",
+      "style": {
+        "navigationBarTitleText": "个人中心",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "name": "mineProfile",
+      "path": "pages/mine/profile",
+      "style": {
+        "navigationBarTitleText": "个人资料",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "name": "mineFeedback",
+      "path": "pages/mine/feedback",
+      "style": {
+        "navigationBarTitleText": "意见反馈",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "name": "mineResetPwd",
+      "path": "pages/mine/resetPwd",
+      "style": {
+        "navigationBarTitleText": "重置密码",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "name": "mineHelp",
+      "path": "pages/mine/help",
+      "style": {
+        "navigationBarTitleText": "用户帮助",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "name": "mineAbout",
+      "path": "pages/mine/about",
+      "style": {
+        "navigationBarTitleText": "关于",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "name": "aichat",
+      "path": "pages/aichat/aichat",
+      "style": {
+        "navigationBarTitleText": "AI 对话",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "name": "farmScaleList",
+      "path": "pages/farm/scaleList",
+      "style": { "navigationStyle": "custom", "navigationBarTitleText": "养殖场规模管理" }
+    },
+    {
+      "name": "farmFacilityList",
+      "path": "pages/farm/facilityList",
+      "style": { "navigationStyle": "custom", "navigationBarTitleText": "养殖设施管理" }
+    },
+    {
+      "name": "cultureSeedList",
+      "path": "pages/culture/seedList",
+      "style": { "navigationStyle": "custom", "navigationBarTitleText": "种苗投放" }
+    },
+    {
+      "name": "farmScaleEditDetail",
+      "path": "pages/farm/scaleEditDetail",
+      "style": { "navigationStyle": "custom", "navigationBarTitleText": "养殖场规模编辑详情" }
+    },
+    {
+      "name": "farmFacilityDetail",
+      "path": "pages/farm/facilityDetail",
+      "style": { "navigationStyle": "custom", "navigationBarTitleText": "养殖设施详情" }
+    },
+    {
+      "name": "farmFacilityEdit",
+      "path": "pages/farm/facilityEdit",
+      "style": { "navigationStyle": "custom", "navigationBarTitleText": "养殖设施编辑" }
+    },
+    {
+      "name": "farmFacilityReg",
+      "path": "pages/farm/facilityReg",
+      "style": { "navigationStyle": "custom", "navigationBarTitleText": "养殖设施登记" }
+    },
+    {
+      "name": "cultureSeedDetail",
+      "path": "pages/culture/seedDetail",
+      "style": { "navigationStyle": "custom", "navigationBarTitleText": "种苗投放详情" }
+    },
+    {
+      "name": "cultureSeedEdit",
+      "path": "pages/culture/seedEdit",
+      "style": { "navigationStyle": "custom", "navigationBarTitleText": "种苗投放编辑" }
+    },
+    {
+      "name": "archive",
+      "path": "pages/archive/archive",
+      "style": { "navigationStyle": "custom", "navigationBarTitleText": "养殖档案" }
+    },
+    {
+      "name": "productionLedgerList",
+      "path": "pages/production/ledgerList",
+      "style": { "navigationStyle": "custom", "navigationBarTitleText": "生产台账" }
+    },
+    {
+      "name": "productionLedgerDetail",
+      "path": "pages/production/ledgerDetail",
+      "style": { "navigationStyle": "custom", "navigationBarTitleText": "生产台账详情" }
+    },
+    {
+      "name": "productionLedgerEdit",
+      "path": "pages/production/ledgerEdit",
+      "style": { "navigationStyle": "custom", "navigationBarTitleText": "生产台账编辑" }
+    },
+    {
+      "name": "archiveDetail",
+      "path": "pages/archive/archiveDetail",
+      "style": { "navigationStyle": "custom", "navigationBarTitleText": "养殖档案详情" }
+    },
+    {
+      "name": "archiveView",
+      "path": "pages/archive/archiveView",
+      "style": { "navigationStyle": "custom", "navigationBarTitleText": "档案溯源" }
+    },
+    {
+      "name": "archiveDetailSeeding",
+      "path": "pages/archive/detailSeeding",
+      "style": { "navigationStyle": "custom", "navigationBarTitleText": "放苗登记" }
+    },
+    {
+      "name": "archiveDetailGrowth",
+      "path": "pages/archive/detailGrowth",
+      "style": { "navigationStyle": "custom", "navigationBarTitleText": "生长测量" }
+    },
+    {
+      "name": "archiveDetailWater",
+      "path": "pages/archive/detailWater",
+      "style": { "navigationStyle": "custom", "navigationBarTitleText": "水质监测" }
+    },
+    {
+      "name": "archiveDetailHealth",
+      "path": "pages/archive/detailHealth",
+      "style": { "navigationStyle": "custom", "navigationBarTitleText": "健康评估" }
+    },
+    {
+      "name": "archiveDetailWeather",
+      "path": "pages/archive/detailWeather",
+      "style": { "navigationStyle": "custom", "navigationBarTitleText": "气象监测" }
+    },
+    {
+      "name": "archiveDetailDrug",
+      "path": "pages/archive/detailDrug",
+      "style": { "navigationStyle": "custom", "navigationBarTitleText": "用药记录" }
+    },
+    {
+      "name": "archiveDetailHarvest",
+      "path": "pages/archive/detailHarvest",
+      "style": { "navigationStyle": "custom", "navigationBarTitleText": "采收记录" }
+    },
+    {
+      "name": "cultureGrowthCollect",
+      "path": "pages/culture/growthCollect",
+      "style": { "navigationStyle": "custom", "navigationBarTitleText": "生长数据采集" }
+    },
+    {
+      "name": "monitorDrugAdd",
+      "path": "pages/monitor/drugAdd",
+      "style": { "navigationStyle": "custom", "navigationBarTitleText": "新增用药记录" }
+    },
+    {
+      "name": "monitorDrugEdit",
+      "path": "pages/monitor/drugEdit",
+      "style": { "navigationStyle": "custom", "navigationBarTitleText": "用药记录编辑" }
+    },
+    {
+      "name": "processingPurifyList",
+      "path": "pages/processing/purifyList",
+      "style": { "navigationStyle": "custom", "navigationBarTitleText": "净化记录" }
+    },
+    {
+      "name": "processingPurifyEdit",
+      "path": "pages/processing/purifyEdit",
+      "style": { "navigationStyle": "custom", "navigationBarTitleText": "净化记录编辑" }
+    },
+    {
+      "name": "processingPurifyDetail",
+      "path": "pages/processing/purifyDetail",
+      "style": { "navigationStyle": "custom", "navigationBarTitleText": "净化记录详情" }
+    },
+    {
+      "name": "logisticsDeliveryList",
+      "path": "pages/logistics/deliveryList",
+      "style": { "navigationStyle": "custom", "navigationBarTitleText": "物流管理" }
+    },
+    {
+      "name": "logisticsDeliveryDetail",
+      "path": "pages/logistics/deliveryDetail",
+      "style": { "navigationStyle": "custom", "navigationBarTitleText": "送货单详情" }
+    },
+    {
+      "name": "logisticsTaskView",
+      "path": "pages/logistics/taskView",
+      "style": { "navigationStyle": "custom", "navigationBarTitleText": "任务查看" }
+    },
+    {
+      "name": "logisticsDriverTaskSelect",
+      "path": "pages/logistics/driverTaskSelect",
+      "style": { "navigationStyle": "custom", "navigationBarTitleText": "选择任务" }
+    },
+    {
+      "name": "logisticsDriverCheckinEdit",
+      "path": "pages/logistics/driverCheckinEdit",
+      "style": { "navigationStyle": "custom", "navigationBarTitleText": "位置打卡" }
+    },
+    {
+      "name": "logisticsDriverTrack",
+      "path": "pages/logistics/driverTrack",
+      "style": { "navigationStyle": "custom", "navigationBarTitleText": "司机轨迹查看" }
+    },
+    {
+      "name": "processingRawReceiveReg",
+      "path": "pages/processing/rawReceiveReg",
+      "style": { "navigationStyle": "custom", "navigationBarTitleText": "原料来源登记" }
+    },
+    {
+      "name": "processingProcessInbound",
+      "path": "pages/processing/processInbound",
+      "style": { "navigationStyle": "custom", "navigationBarTitleText": "加工入库" }
+    },
+    {
+      "name": "processingProcessLinkAdd",
+      "path": "pages/processing/processLinkAdd",
+      "style": { "navigationStyle": "custom", "navigationBarTitleText": "加工环节录入" }
+    },
+    {
+      "name": "processingBatchSelect",
+      "path": "pages/processing/batchSelect",
+      "style": { "navigationStyle": "custom", "navigationBarTitleText": "选择加工批次" }
+    },
+    {
+      "name": "processingBatchOverview",
+      "path": "pages/processing/batchOverview",
+      "style": { "navigationStyle": "custom", "navigationBarTitleText": "加工批次总览" }
+    },
+    {
+      "name": "processingBatchEdit",
+      "path": "pages/processing/batchEdit",
+      "style": { "navigationStyle": "custom", "navigationBarTitleText": "批次基本信息" }
+    },
+    {
+      "name": "logisticsDriverTaskDetail",
+      "path": "pages/logistics/driverTaskDetail",
+      "style": { "navigationStyle": "custom", "navigationBarTitleText": "任务详情" }
+    },
+    {
+      "name": "cultureGrowthTrend",
+      "path": "pages/culture/growthTrend",
+      "style": { "navigationStyle": "custom", "navigationBarTitleText": "生长趋势" }
+    }
+  ],
+  "globalStyle": {
+    "navigationBarTextStyle": "black",
+    "navigationBarTitleText": "钦州大蚝",
+    "navigationBarBackgroundColor": "#1AA86C",
+    "backgroundColor": "#F8F8F8",
+    "app-plus": {
+      "bounce": "none",
+      "softinputMode": "adjustResize"
+    }
+  }
+}

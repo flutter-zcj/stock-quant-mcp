@@ -1,0 +1,37 @@
+# 养殖（zgis）MCP 后端 —— PostgreSQL 版镜像
+# 构建（在仓库根 prjtmpl/ 下执行，上下文需包含 packages/zgis-data-core）：
+#   docker build -f backend/Dockerfile.pg -t zgis-mcp-backend:pg .
+# 运行：docker run -d -p 9099:9099 --name zgis-backend-pg zgis-mcp-backend:pg
+# 说明：容器内加载 .env.dockerpg（DB_HOST=postgres / REDIS_HOST=redis）。
+FROM python:3.13-slim
+
+ENV TZ=UTC \
+    PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PIP_INDEX_URL=https://pypi.tuna.tsinghua.edu.cn/simple
+
+WORKDIR /app
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends curl \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY backend/requirements-pg.txt ./
+RUN pip install -r requirements-pg.txt
+
+# 共享内核 zgis-data-core（与 zgis-seed-mcp 共用，PyPI 无此包，按路径安装）
+COPY packages/zgis-data-core /tmp/zgis-data-core
+RUN pip install --no-deps /tmp/zgis-data-core && rm -rf /tmp/zgis-data-core
+
+COPY backend/ .
+
+# 安装内置 ruoyi CLI（容器内可用：docker exec -it <容器> ruoyi plugin list --env dockerpg）
+RUN pip install --no-deps .
+
+EXPOSE 9099
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
+    CMD curl -fsS http://127.0.0.1:9099/health || exit 1
+
+CMD ["python", "app.py", "--env", "dockerpg"]

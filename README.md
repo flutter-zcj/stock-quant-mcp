@@ -65,3 +65,17 @@ docker compose up -d --build
 
 地址 `http://<服务器IP>:9101/mcp`（streamable-http）。
 部署后把 `cx_agt_mcpserver` 里 `stock_quant_notes` 的 config url 改成这个地址。
+
+## backend/ 与 frontend/
+
+仓库按三部分组织：`mcp/`（本工程，股票商业笔记 MCP）、`backend/`（智能体后端，
+FastAPI，含 module_agent / module_zgis_data）、`frontend/`（UniApp 前端）。
+
+`backend/` 与 `frontend/` 均为脱敏副本：真实密钥、数据库密码、内网服务器地址
+已换成占位符。后端环境变量模板在 `backend/.env.example`（由原
+`.env.dev` / `.env.dockermy` / `.env.dockerpg` / `.env.mysql` 合并脱敏生成，
+120 个变量，值均为占位符或空）：复制为 `backend/.env.dev`（或对应环境文件）
+后填入自己的数据库、Redis、模型 API key 等真实值再启动；`.env*` 已被
+`backend/.gitignore` 忽略（模板除外），不要把填了真实值的文件提交入库。
+种子 SQL 里的模型 api_key 也是占位符 `<your-deepseek-api-key>`，执行前替换。
+前端的服务器地址已换成 `your-server.example.com`，部署时改回实际地址。

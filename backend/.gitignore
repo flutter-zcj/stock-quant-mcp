@@ -1,0 +1,36 @@
+.git
+.idea
+.vscode
+*.iml
+.DS_Store
+
+.venv
+venv
+__pycache__
+*.py[cod]
+*.egg-info
+.ruff_cache
+.pytest_cache
+
+logs
+dump.rdb
+*.log
+caches
+
+vf_admin
+caches
+
+# ---- 部署包 deploy/ ----
+# 源码快照（deploy/backend、deploy/packages）与生产配置不入库：
+# 前者体积重复且可由 deploy.sh sync 重建，后者含明文密码。
+# 入库的只有 Dockerfile / docker-compose.yml / deploy.sh / .dockerignore / DEPLOY-207.md
+deploy/backend/
+deploy/packages/
+deploy/logs/
+deploy/conf/.env*
+
+
+# 环境变量（含真实密钥，禁止入库；模板 .env.example 除外）
+.env
+.env.*
+!.env.example

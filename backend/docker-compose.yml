@@ -1,0 +1,109 @@
+# 养殖（zgis）MCP 后端容器编排
+#
+# 用法：
+#   MySQL 组合：docker compose --profile my up -d --build
+#   PG   组合：docker compose --profile pg up -d --build
+#   只起依赖：docker compose --profile my up -d redis mysql
+#
+# 说明：
+# 1. 应用镜像内置 .env.dockermy / .env.dockerpg，数据库与 Redis 均使用服务名寻址；
+# 2. 首次创建数据卷时，MySQL/PG 会执行 module_agent/sql 下的建表与默认模型脚本；
+#    cx_* 业务元数据表（cx_entity / cx_fld ...）需从业务库导入，否则数据服务接口
+#    会返回「找不到实体」。
+
+services:
+  redis:
+    image: redis:7.4-alpine
+    container_name: zgis-redis
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    restart: unless-stopped
+
+  mysql:
+    image: mysql:8.0
+    container_name: zgis-mysql
+    profiles: ["my"]
+    environment:
+      MYSQL_ROOT_PASSWORD: <your-password>
+      MYSQL_DATABASE: zgis
+      MYSQL_USER: zgis
+      MYSQL_PASSWORD: <your-password>
+      TZ: UTC
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_general_ci", "--default-time-zone=+00:00"]
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./module_agent/sql/mysql:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uzgis", "-pzgis123456"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: zgis-postgres
+    profiles: ["pg"]
+    environment:
+      POSTGRES_DB: gisgxdh
+      POSTGRES_USER: gisgxdh
+      POSTGRES_PASSWORD: <your-password>
+      TZ: UTC
+      PGTZ: UTC
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+      - ./module_agent/sql/postgresql:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gisgxdh -d gisgxdh"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  app-my:
+    build:
+      context: ..
+      dockerfile: backend/Dockerfile
+    image: zgis-mcp-backend:my
+    container_name: zgis-backend-my
+    profiles: ["my"]
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    ports:
+      - "9099:9099"
+    volumes:
+      - ./logs:/app/logs
+    restart: unless-stopped
+
+  app-pg:
+    build:
+      context: ..
+      dockerfile: backend/Dockerfile.pg
+    image: zgis-mcp-backend:pg
+    container_name: zgis-backend-pg
+    profiles: ["pg"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    ports:
+      - "9099:9099"
+    volumes:
+      - ./logs:/app/logs
+    restart: unless-stopped
+
+volumes:
+  redis-data:
+  mysql-data:
+  pg-data:

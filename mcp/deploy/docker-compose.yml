@@ -1,0 +1,32 @@
+# stock-quant MCP 服务 — Docker Compose 部署
+#
+# 启动：docker compose up -d --build
+# 停止：docker compose down
+# 日志：docker logs -f stock-quant-mcp
+# 重建：docker compose up -d --build --force-recreate
+#
+# 先在本目录准备 .env（cp ../.env.example .env 并填 DB_SOURCES 的数据库密码）
+
+services:
+  stock-quant-mcp:
+    build:
+      context: ..                   # 构建上下文 = 工程根目录
+      dockerfile: deploy/Dockerfile
+    image: stock-quant-mcp:0.1.0
+    container_name: stock-quant-mcp
+    restart: unless-stopped
+    ports:
+      - "9101:9101"                 # 宿主 9101 → 容器内 9101（MCP 路径 /mcp）
+    volumes:
+      # 单文件挂载 .env：DB_SOURCES 是 JSON，不能走 environment / --env-file
+      - ./.env:/app/.env:ro
+      - ./logs:/app/logs
+    environment:
+      - TZ=Asia/Shanghai
+      - MCP_HOST=0.0.0.0
+      - MCP_PORT=9101
+    logging:
+      driver: json-file
+      options:
+        max-size: "20m"
+        max-file: "5"
